@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Funnel Scope · Store conversion</title>
+  <style>* { box-sizing: border-box }
+:root {
+  --ink: #331f1b;
+  --muted: #715c52;
+  --wine: #752c35;
+  --line: #e8dcd1;
+  --peach: #ffe2cc;
+  color: var(--ink);
+  background: #fcf8f2;
+  font: 16px/1.45 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+body, h1, h2, h3, p { margin: 0 }
+.wrap { width: min(1120px, 92%); margin: auto }
+header { background: #fffdfa; border-bottom: 1px solid var(--line) }
+.top, h1, button, .line, .legend, .legend span, .block {
+  display: flex; align-items: center; gap: 10px;
+}
+.top, .line, .block { justify-content: space-between }
+.top { height: 75px }
+h1 { font-size: 21px; letter-spacing: -.8px }
+button, input {
+  font: inherit; color: inherit; background: white; border: 1px solid var(--line);
+  border-radius: 10px; height: 44px;
+}
+button { font-size: 14px; cursor: pointer; justify-content: center; padding: 0 15px; font-weight: 650 }
+button:enabled:hover { background: #fff1e2; color: var(--wine) }
+button:disabled, #export:disabled { opacity: .46; cursor: default }
+:focus-visible { outline: 3px solid #b84d1f; outline-offset: 2px }
+#export { color: white; background: var(--wine); border-color: var(--wine) }
+#export:enabled:hover { background: #52202a }
+.intro { margin: 26px 0 23px }
+h2 { font-size: clamp(32px, 4vw, 42px); letter-spacing: -.05em; line-height: 1.17 }
+.intro p { margin-top: 6px; color: var(--muted) }
+.summary, .panel {
+  border-radius: 20px; background: #fff; border: 1px solid var(--line);
+  box-shadow: 0 3px 4px #50211304;
+}
+.summary { display: grid; grid-template-columns: 1fr 1fr 1.22fr; overflow: hidden }
+.summary > div { padding: 20px 26px; min-width: 0; overflow-wrap: anywhere }
+.summary > div + div { border-left: 1px solid var(--line) }
+.summary h3 { font-weight: 600; font-size: 14px; color: var(--muted) }
+.summary strong { font-size: clamp(28px, 3.2vw, 40px); letter-spacing: -.045em; line-height: 1.45 }
+.summary p { color: var(--muted); font-size: 14px }
+.emphasis {
+  background: radial-gradient(circle at 100% 0%, #ffc79f, transparent 56%), var(--peach);
+  color: var(--wine);
+}
+.emphasis h3, .emphasis p { color: #773124 }
+.workspace { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.14fr); gap: 20px; margin-top: 20px }
+.panel { padding: clamp(18px, 2.3vw, 28px) }
+.panel > .line { min-height: 42px; flex-wrap: wrap }
+h3 { font-size: 21px; letter-spacing: -.03em }
+#demo { font-size: 13px; color: var(--wine); padding: 0 11px; height: 40px }
+.note, #limit, footer { font-size: 14px; color: var(--muted) }
+.note { margin: 5px 0 20px }
+.stage, .labels {
+  display: grid; align-items: center; column-gap: 8px;
+  grid-template-columns: 21px minmax(0,1.65fr) minmax(0,1fr) 36px;
+}
+.stage { margin-bottom: 10px }
+.labels { font-size: 12px; color: var(--muted); font-weight: 650; margin-bottom: 7px }
+.labels span:first-child { grid-column: 2 }
+.labels span:last-child { text-align: right }
+input { width: 100%; padding: 0 10px; min-width: 0; background: #fffcf8; font-size: 15px }
+input[aria-invalid=true] { border-color: #bf3828; background: #fff0ef }
+.count { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600 }
+.index { color: var(--muted); font-size: 13px }
+.remove { padding: 0; border-color: transparent; background: transparent; color: var(--muted) }
+.issue, #feedback { grid-column: 2/-1; color: #a42516; font-size: 13px }
+.issue:not(:empty), #feedback:not(:empty) { padding-top: 6px }
+#stages { margin-bottom: 19px }
+#add { color: var(--wine); border-color: #d7b6ac }
+.badge { color: #66513f; background: #faf3e9; border-radius: 24px; padding: 6px 12px; font-size: 12px; font-weight: 600 }
+#chart { margin-inline: -11px }
+.item { padding: 10px 11px; font-size: 14px; border-radius: 12px; margin: 1px 0 }
+.title { min-width: 0; overflow-wrap: anywhere; font-weight: 650 }
+.total { white-space: nowrap; color: var(--muted) }
+.block { margin-top: 5px; gap: 4px }
+.track { width: 100%; overflow: hidden; background: #f3ece4; height: 14px; border-radius: 5px }
+.bar { height: 100%; background: #e87539; border-radius: inherit }
+.drop { flex: 0 0 95px; text-align: right; font-size: 13px; color: var(--muted) }
+.worst { background: #fff0e8 }
+.worst .bar { background: var(--wine) }
+.worst .drop { color: var(--wine); font-weight: 700 }
+.legend { display: flex; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 16px; margin-top: 12px; font-size: 12px; color: var(--muted); gap: 16px }
+.legend span { gap: 7px }
+.legend span::before { content: ""; width: 11px; height: 11px; border-radius: 3px; background: #e87539 }
+.legend span:last-child::before { background: var(--wine) }
+.empty { padding: 34px 14px; text-align: center; color: var(--muted) }
+footer { text-align: center; font-size: 13px; padding: 22px 10px }
+@media (max-width: 960px) {
+  .workspace { grid-template-columns: 1fr 1fr; gap: 14px }
+  .summary > div { padding: 16px }
+  .stage, .labels { column-gap: 4px; grid-template-columns: 18px minmax(0,1.35fr) minmax(0,1fr) 32px }
+  input { padding: 0 7px }
+}
+@media (max-width: 810px) {
+  .wrap { max-width: 630px }
+  .workspace { grid-template-columns: minmax(0, 1fr) }
+  .summary { grid-template-columns: 1fr 1fr }
+  .summary .emphasis {
+    grid-column: 1/-1; border: 0; display: grid; align-items: center;
+    grid-template-columns: 1fr auto; column-gap: 8px;
+  }
+  .emphasis strong { grid-row: 1 / span 2; grid-column: 2 }
+  .summary > div { padding: 14px }
+  .summary strong { font-size: clamp(24px, 5.3vw, 32px) }
+  input { font-size: 16px }
+  .intro { margin: 19px 0 }
+  .top { height: 66px }
+}
+@media (max-width: 500px) {
+  h1 { font-size: 17px; gap: 6px }
+  h1 svg { width: 28px }
+  h2 { font-size: 28px }
+  h3 { font-size: 19px }
+  .intro p { font-size: 15px }
+  .summary p, .summary h3 { font-size: 13px }
+  #export { padding: 0 10px; font-size: 13px; gap: 6px }
+  .panel { padding: 15px }
+  .item { font-size: 13px }
+  .workspace { margin-top: 14px }
+  .legend { gap: 8px }
+}
+@media (max-width: 370px) {
+  #export svg, .index { display: none }
+  .stage, .labels { grid-template-columns: minmax(0,1.25fr) minmax(0,1fr) 32px }
+  .labels span:first-child { grid-column: 1 }
+  .issue { grid-column: 1/-1 }
+  #demo { padding: 0 6px; font-size: 12px }
+  h3 { font-size: 17px }
+}
+</style>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <h1>
+        <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
+          <rect x="1" y="2" width="34" height="8" rx="4" fill="#ed7940"/>
+          <rect x="1" y="14" width="24" height="8" rx="4" fill="#c64c31"/>
+          <rect x="1" y="26" width="14" height="8" rx="4" fill="#732a33"/>
+        </svg>Funnel Scope
+      </h1>
+      <button id="export">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/>
+        </svg>Export report
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <h2>Store conversion</h2>
+      <p>Follow one group of visitors from the first stage to the last.</p>
+    </div>
+    <section class="summary" aria-label="Funnel summary" aria-live="polite">
+      <div>
+        <h3>Overall conversion</h3>
+        <strong id="conversion">—</strong>
+        <p id="reached"></p>
+      </div>
+      <div>
+        <h3>Visitors lost</h3>
+        <strong id="loss">—</strong>
+        <p id="lossNote"></p>
+      </div>
+      <div class="emphasis">
+        <h3>Largest relative drop</h3>
+        <strong id="rate">—</strong>
+        <p id="bottleneck"></p>
+      </div>
+    </section>
+    <div class="workspace">
+      <section class="panel editor">
+        <div class="line"><h3>Funnel stages</h3><button id="demo">Load example</button></div>
+        <p class="note">Enter whole counts in order, from highest to lowest.</p>
+        <div class="labels" aria-hidden="true"><span>Stage name</span><span>Visitors</span></div>
+        <div id="stages"></div>
+        <div class="line">
+          <button id="add">+ Add stage</button>
+          <span id="limit"></span>
+        </div>
+        <p id="feedback" role="status"></p>
+      </section>
+      <section class="panel results">
+        <div class="line"><h3>Visitor flow</h3><span class="badge">Live preview</span></div>
+        <p class="note">Bars show each stage’s share of entry. Drops are relative to the previous stage.</p>
+        <div id="chart"></div>
+        <div class="legend"><span>Share of entry</span><span>Largest relative drop</span></div>
+      </section>
+    </div>
+    <footer>Rates use unrounded counts. A dash means no rate is available. For equal drops, the first is highlighted.</footer>
+  </main>
+  <template id="row">
+    <div class="stage">
+      <span class="index"></span>
+      <input class="name" type="text" spellcheck="false" autocomplete="off" placeholder="Stage name">
+      <input class="count" inputmode="numeric" type="text" autocomplete="off" placeholder="0">
+      <button class="remove" title="Remove stage">
+        <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 3l10 10M13 3 3 13"/>
+        </svg>
+      </button>
+      <p class="issue"></p>
+    </div>
+  </template>
+  <script>"use strict";
+
+const Funnel = (() => {
+  const maxSteps = 10;
+  const number = new Intl.NumberFormat("en-US");
+  const format = n => number.format(n);
+  const fraction = (n, d) => d ? n / d : null;
+  function percent(value) {
+    if (value === null) return "—";
+    if (value > 0 && value < 0.001) return "<0.1%";
+    if (value < 1 && value > 0.999) return ">99.9%";
+    return Number((100 * value).toFixed(1)) + "%";
+  }
+
+  function demo() {
+    return [
+      {name: "Visit store", count: 12000},
+      {name: "View product", count: 7200},
+      {name: "Add to cart", count: 2160},
+      {name: "Start checkout", count: 1296},
+      {name: "Place order", count: 972}
+    ];
+  }
+
+  function validate(input) {
+    const seen = new Set();
+    const counts = input.map(row => {
+      const raw = String(row.count).trim();
+      return /^\d+$/.test(raw) && Number(raw) <= 999999999 ? Number(raw) : null;
+    });
+    const issues = input.map((row, i) => {
+      const name = String(row.name ?? "").trim();
+      const key = name.toLowerCase();
+      const issue = {};
+      if (!name || name.length > 40 || /[\u0000-\u001f\u007f]/.test(name)) {
+        issue.name = "Use a stage name with 1 to 40 visible characters.";
+      } else if (seen.has(key)) {
+        issue.name = "Choose a distinct name for this stage.";
+      }
+      seen.add(key);
+      if (counts[i] === null) {
+        issue.count = "Use a whole number from 0 to 999,999,999 without separators.";
+      } else if (i && counts[i - 1] !== null && counts[i] > counts[i - 1]) {
+        issue.count = "Count cannot exceed " + format(counts[i - 1]) + " in the previous stage.";
+      }
+      return issue;
+    });
+    return issues;
+  }
+
+  function analyze(input) {
+    if (input.length < 2 || input.length > maxSteps) throw Error("Use 2 to 10 stages.");
+    const issues = validate(input);
+    if (issues.some(row => row.name || row.count)) return {issues};
+    const first = Number(input[0].count);
+    let worst = null;
+    const steps = input.map(({name, count}, i) => {
+      count = Number(count);
+      const previous = i ? Number(input[i - 1].count) : null;
+      const lost = i ? previous - count : null;
+      const step = {
+        name: name.trim(), count, previous, lost,
+        reach: fraction(count, first),
+        loss: fraction(lost, previous),
+        retained: fraction(count, previous)
+      };
+      // Cross-products compare exact ratios. The first transition wins a tie.
+      if (lost > 0 && (!worst ||
+          BigInt(lost) * BigInt(worst.previous) > BigInt(worst.lost) * BigInt(previous))) {
+        worst = step;
+      }
+      return step;
+    });
+    return {steps, worst, conversion: steps.at(-1).reach, lost: first - steps.at(-1).count};
+  }
+
+  function describe(data) {
+    if (data.conversion === null) return "No visitors entered the funnel.";
+    if (!data.worst) return "All visitors reached the final stage.";
+    const i = data.steps.indexOf(data.worst);
+    return data.steps[i - 1].name + " → " + data.worst.name;
+  }
+
+  function report(data) {
+    const lines = [
+      "Funnel Scope | Conversion report", "",
+      "Overall conversion: " + percent(data.conversion),
+      "Visitors lost: " + format(data.lost),
+      "Largest relative drop: " + (data.worst ? percent(data.worst.loss) : "—"),
+      describe(data), ""
+    ];
+    data.steps.forEach((s, i) => {
+      lines.push((i + 1) + ". " + s.name,
+        "   Visitors: " + format(s.count) + " | Share of entry: " + percent(s.reach));
+      if (i) lines.push("   From previous stage: " + percent(s.retained) +
+        " retained | " + format(s.lost) + " lost (" + percent(s.loss) + ")");
+    });
+    lines.push("", "Counts refer to the same group of visitors, in stage order.",
+      "A dash means no rate is available. If loss rates tie, the first is shown.", "");
+    return lines.join("\n");
+  }
+
+  return {maxSteps, demo, analyze, describe, percent, format, report};
+})();
+
+if (typeof module !== "undefined") module.exports = Funnel;
+</script>
+  <script>"use strict";
+
+const $ = id => document.getElementById(id);
+const {format, percent} = Funnel;
+const rows = () => [...$("stages").children];
+let current;
+
+function make(tag, className, text) {
+  const el = document.createElement(tag);
+  el.className = className;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+
+function read() {
+  return rows().map(row => ({
+    name: row.querySelector(".name").value,
+    count: row.querySelector(".count").value
+  }));
+}
+
+function drawChart(data) {
+  const chart = $("chart");
+  chart.replaceChildren();
+  if (data.issues) {
+    chart.append(make("p", "empty", "Correct the highlighted stages to refresh the chart."));
+    return;
+  }
+  data.steps.forEach((step, index) => {
+    const item = make("div", step === data.worst ? "item worst" : "item");
+    const line = make("div", "line");
+    line.append(make("strong", "title", step.name),
+      make("span", "total", format(step.count) + " · " + percent(step.reach)));
+    const block = make("div", "block");
+    const track = make("div", "track");
+    const bar = make("div", "bar");
+    bar.style.width = (step.reach || 0) * 100 + "%";
+    track.append(bar);
+    const caption = index === 0 ? "Entry" :
+      step.loss === null ? "—" : percent(step.loss) + " drop";
+    block.append(track, make("span", "drop", caption));
+    item.append(line, block);
+    chart.append(item);
+  });
+}
+
+function update() {
+  const input = read();
+  current = Funnel.analyze(input);
+  const ok = !current.issues;
+  $("export").disabled = !ok;
+  $("add").disabled = input.length >= Funnel.maxSteps;
+  $("limit").textContent = input.length + " / " + Funnel.maxSteps + " stages";
+  rows().forEach((row, index) => {
+    const i = index + 1;
+    const issue = current.issues?.[index] || {};
+    const message = row.querySelector(".issue");
+    message.id = "issue" + i;
+    message.textContent = Object.values(issue).join(" ");
+    row.querySelector(".index").textContent = i;
+    for (const field of ["name", "count"]) {
+      const el = row.querySelector("." + field);
+      el.setAttribute("aria-label", "Stage " + i + (field === "name" ? " name" : " visitors"));
+      el.setAttribute("aria-describedby", message.id);
+      el.setAttribute("aria-invalid", Boolean(issue[field]));
+    }
+    const remove = row.querySelector(".remove");
+    remove.disabled = input.length <= 2;
+    remove.setAttribute("aria-label", "Remove stage " + i);
+  });
+  $("feedback").textContent = ok ? "" : "Resolve the errors above to export a report.";
+  $("conversion").textContent = ok ? percent(current.conversion) : "—";
+  $("reached").textContent = ok ? format(current.steps.at(-1).count) + " of " +
+    format(current.steps[0].count) + " finished" : "";
+  $("loss").textContent = ok ? format(current.lost) : "—";
+  $("lossNote").textContent = ok ? "Across all stages" : "";
+  $("rate").textContent = current.worst ? percent(current.worst.loss) : "—";
+  $("bottleneck").textContent = ok ? Funnel.describe(current) : "Check the stage values.";
+  drawChart(current);
+}
+
+function appendStage({name, count}) {
+  const row = $("row").content.firstElementChild.cloneNode(true);
+  row.querySelector(".name").value = name;
+  row.querySelector(".count").value = count;
+  row.querySelector(".remove").onclick = () => {
+    const next = row.nextElementSibling || row.previousElementSibling;
+    row.remove();
+    update();
+    next.querySelector(".name").focus();
+  };
+  $("stages").append(row);
+  return row;
+}
+
+function load() {
+  $("stages").replaceChildren();
+  Funnel.demo().forEach(appendStage);
+  update();
+}
+
+$("add").onclick = () => {
+  const input = read();
+  const names = new Set(input.map(stage => stage.name.trim().toLowerCase()));
+  let n = input.length + 1;
+  while (names.has("stage " + n)) n++;
+  const row = appendStage({name: "Stage " + n, count: input.at(-1).count});
+  update();
+  row.querySelector(".name").select();
+};
+$("demo").onclick = load;
+$("stages").addEventListener("input", update);
+$("export").onclick = () => {
+  const file = new Blob([Funnel.report(current)], {type: "text/plain;charset=utf-8"});
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(file);
+  link.download = "funnel-report.txt";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+};
+load();
+</script>
+</body>
+</html>
